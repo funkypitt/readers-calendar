@@ -124,4 +124,9 @@
     <string name="untitled">(без названия)</string>
     <string name="save_failed">не сохранено</string>
     <string name="save_failed_detail">не сохранено: %1$s</string>
+    <string name="import_title">файл календаря</string>
+    <string name="import_add">добавить в мой календарь</string>
+    <string name="import_add_all">добавить все в календарь</string>
+    <string name="import_empty">в этом файле не удалось прочитать ни одного события</string>
+    <string name="import_already">уже в «%1$s»</string>
 </resources>

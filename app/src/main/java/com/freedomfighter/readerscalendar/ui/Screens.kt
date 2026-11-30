@@ -82,6 +82,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CoroutineScope
+import com.freedomfighter.readerscalendar.data.IcsEvent
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -96,7 +97,10 @@ sealed class Screen {
     /** [begin]: the start of the occurrence that was tapped, 0 when it is not known. */
     data class Event(val id: Long, val begin: Long = 0L) : Screen()
     /** id 0 = new event on [date], at [time] when it comes from a tap on the time grid. */
-    data class Edit(val id: Long, val date: LocalDate = LocalDate.now(), val time: LocalTime? = null, val begin: Long = 0L, val scope: Scope = Scope.SERIES) : Screen()
+    /** [draft]: an event read from a calendar file, the form opens filled with it. */
+    data class Edit(val id: Long, val date: LocalDate = LocalDate.now(), val time: LocalTime? = null, val begin: Long = 0L, val scope: Scope = Scope.SERIES, val draft: IcsEvent? = null) : Screen()
+    /** The events of a calendar file that was opened: one shows as a page, several as a list. */
+    data class Import(val events: List<IcsEvent>) : Screen()
     data object Calendars : Screen()
     data object Settings : Screen()
 }
@@ -684,7 +688,7 @@ fun reminderLabel(m: Int?): String = when (m) {
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-fun EditScreen(nav: Nav, app: App, id: Long, date: LocalDate, time: LocalTime? = null, begin: Long = 0L, scope: Scope = Scope.SERIES) {
+fun EditScreen(nav: Nav, app: App, id: Long, date: LocalDate, time: LocalTime? = null, begin: Long = 0L, scope: Scope = Scope.SERIES, draft: IcsEvent? = null) {
     val context = LocalContext.current
     val settings by app.prefs.settings.collectAsState()
     val typo = LocalTypo.current
@@ -695,7 +699,9 @@ fun EditScreen(nav: Nav, app: App, id: Long, date: LocalDate, time: LocalTime? =
     val calendars by produceState<List<CalendarInfo>>(emptyList(), settings.hiddenCalendars) { value = withContext(Dispatchers.IO) { app.calendars.calendars().forAnEvent(settings.hiddenCalendars) } }
     var loaded by remember { mutableStateOf(id == 0L) }
     val nextHour = time ?: LocalTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0)
-    var e by remember { mutableStateOf(EventDetails(calendarId = settings.defaultCalendar, start = LocalDateTime.of(date, nextHour), end = LocalDateTime.of(date, nextHour).plusHours(1), reminderMinutes = settings.defaultReminderMinutes.takeIf { it >= 0 })) }
+    // an event read from a file comes as it is; it takes the usual calendar, and the usual reminder when it has none
+    var e by remember { mutableStateOf((draft?.details ?: EventDetails(calendarId = 0L, start = LocalDateTime.of(date, nextHour), end = LocalDateTime.of(date, nextHour).plusHours(1)))
+        .let { it.copy(calendarId = settings.defaultCalendar, reminderMinutes = it.reminderMinutes ?: settings.defaultReminderMinutes.takeIf { m -> m >= 0 }) }) }
     // one occurrence, or the series from it on: the form opens on THAT day; the whole series, on the day it began
     var fromCalendar by remember { mutableStateOf(0L) }          // the calendar the event is in now
     LaunchedEffect(id) { if (id != 0L) { withContext(Dispatchers.IO) { app.calendars.event(id, if (scope == Scope.SERIES) 0L else begin) }?.let { e = it; fromCalendar = it.calendarId }; loaded = true } }
@@ -710,7 +716,7 @@ fun EditScreen(nav: Nav, app: App, id: Long, date: LocalDate, time: LocalTime? =
     var choose by remember { mutableStateOf<String?>(null) }      // "calendar" | "reminder" | "repeat"
     var error by remember { mutableStateOf<String?>(null) }
     // A new event starts with its title: the keyboard is up as soon as the screen opens.
-    LaunchedEffect(Unit) { if (id == 0L) prompt = "title" }
+    LaunchedEffect(Unit) { if (id == 0L && e.title.isBlank()) prompt = "title" }
 
     fun save() {
         if (e.title.isBlank()) { prompt = "title"; return }
@@ -727,7 +733,12 @@ fun EditScreen(nav: Nav, app: App, id: Long, date: LocalDate, time: LocalTime? =
             return
         }
         // a new event shows in the view it was created from, turned to its day
-        runCatching { app.calendars.save(e) }.onSuccess { nav.version++; nav.pop(); if (id == 0L) nav.show(e, settings.weekStartsMonday) }
+        // (read from a file: the file's page closes with the form, a list of several stays to pick the next one)
+        runCatching { app.calendars.save(e, draft?.exdate?.takeIf { e.repeat.isNotEmpty() }) }.onSuccess {
+            nav.version++; nav.pop()
+            if ((nav.current as? Screen.Import)?.events?.size == 1) nav.pop()
+            if (id == 0L) nav.show(e, settings.weekStartsMonday)
+        }
             .onFailure { error = saveFailed(context, it) }
     }
 
@@ -911,7 +922,7 @@ fun CalendarsScreen(nav: Nav, app: App) {
  * always goes to one of them —, the hidden ones after "show more calendars". [calendars] has the shown first.
  */
 @Composable
-private fun CalendarMenu(calendars: List<CalendarInfo>, hidden: Set<Long>, current: Long, all: Boolean, onMore: () -> Unit, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
+internal fun CalendarMenu(calendars: List<CalendarInfo>, hidden: Set<Long>, current: Long, all: Boolean, onMore: () -> Unit, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     val some = calendarsListedFirst(calendars, hidden, current)
     val short = !all && some.size < calendars.size
     TextMenu(

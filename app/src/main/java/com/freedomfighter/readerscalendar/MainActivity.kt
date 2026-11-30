@@ -33,6 +33,8 @@ import com.freedomfighter.readerscalendar.ui.Screen
 import com.freedomfighter.readerscalendar.ui.SettingsScreen
 import com.freedomfighter.readerscalendar.ui.weekStart
 import com.freedomfighter.readerscalendar.data.DefaultView
+import com.freedomfighter.readerscalendar.data.looksLikeIcs
+import com.freedomfighter.readerscalendar.data.parseIcs
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,7 +51,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val app = application as App
         if (!app.calendars.hasPermission()) askPermission()
-        handle(intent)
+        handle(intent, restored = savedInstanceState != null)
         // A cold start lands on the chosen view (the week unless set otherwise); the agenda
         // stays underneath as the root, one back away.
         if (savedInstanceState == null && nav.stack.size == 1) pushDefaultView(LocalDate.now())
@@ -63,7 +65,8 @@ class MainActivity : ComponentActivity() {
                     is Screen.Week -> com.freedomfighter.readerscalendar.ui.WeekScreen(nav, app, s.start, s.workdays)
                     is Screen.Day -> DayScreen(nav, app, s.date)
                     is Screen.Event -> key(s.id, s.begin) { EventScreen(nav, app, s.id, s.begin) }
-                    is Screen.Edit -> EditScreen(nav, app, s.id, s.date, s.time, s.begin, s.scope)
+                    is Screen.Edit -> EditScreen(nav, app, s.id, s.date, s.time, s.begin, s.scope, s.draft)
+                    is Screen.Import -> key(s.events) { com.freedomfighter.readerscalendar.ui.ImportScreen(nav, app, s.events) }
                     Screen.Calendars -> CalendarsScreen(nav, app)
                     Screen.Settings -> SettingsScreen(nav, app)
                 }
@@ -106,10 +109,41 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** content://com.android.calendar/time/<millis> → that day; /events/<id> → the event; INSERT → new event. */
-    private fun handle(intent: Intent?) {
+    /**
+     * The calendar file (.ics) another app hands over — opened from the files, a mail, the browser,
+     * or shared —, as text; null when the intent brings none. Read at once: the permission to read
+     * it only lasts as long as this intent.
+     */
+    private fun calendarFile(intent: Intent?): String? {
+        intent ?: return null
+        val shared = intent.action == Intent.ACTION_SEND
+        if (!shared && intent.action != Intent.ACTION_VIEW) return null
+        @Suppress("DEPRECATION") val uri = if (shared) intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM) else intent.data
+        if (uri == null) return if (shared) intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { looksLikeIcs(it) } else null
+        if (uri.authority == CalendarContract.AUTHORITY) return null
+        // a calendar file is small; one that is not is cut short rather than read whole
+        return runCatching { contentResolver.openInputStream(uri)?.use { String(it.readNBytesCompat(4_000_000), Charsets.UTF_8) } }.getOrNull() ?: ""
+    }
+
+    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16384)
+        while (out.size() < max) { val n = read(buf, 0, minOf(buf.size, max - out.size())); if (n < 0) break; out.write(buf, 0, n) }
+        return out.toByteArray()
+    }
+
+    /** content://com.android.calendar/time/<millis> → that day; /events/<id> → the event; INSERT → new event; a calendar file → its events. */
+    private fun handle(intent: Intent?, restored: Boolean = false) {
         val data = intent?.data
+        // (an activity brought back by the system is handed its first intent again; the file of
+        // that one can no longer be read, and is not announced as unreadable)
+        val file = calendarFile(intent)?.takeUnless { restored && it.isEmpty() }
         when {
+            // a calendar file: its events, over the chosen view on the first one's day — where it shows once added
+            file != null -> {
+                val events = runCatching { parseIcs(file) }.getOrDefault(emptyList())
+                nav.home(); pushDefaultView(events.firstOrNull()?.details?.start?.toLocalDate() ?: LocalDate.now()); nav.push(Screen.Import(events))
+            }
             // a new event asked from outside: once saved, it shows in the chosen view
             intent?.action == Intent.ACTION_INSERT -> { nav.home(); pushDefaultView(LocalDate.now()); nav.push(Screen.Edit(0L)) }
             // an event opened from a widget or a launcher tile: back leads to the chosen view, on the event's day

@@ -36,10 +36,17 @@ Reference material moved out of the README.
   two columns.
 
 Same look as the other Reader's apps: white on black or black on white, serif / sans / mono,
-three text sizes. English and French.
+three text sizes. Six languages.
 
 Other apps open it for a day (`content://com.android.calendar/time/…`), an event or a new
 event, so it can be the default calendar app, including for the launcher's agenda tile.
+
+A calendar file (.ics: `text/calendar`, opened or shared) is read by `data/Ics.kt` (`parseIcs`):
+hours in UTC, in a named zone, in a zone the file describes itself (Outlook) or with none; a
+whole day; a series with its rule and the dates it skips; the first reminder. `ui/Import.kt`
+shows one event as a page and several as a list; adding goes through the usual form, opened
+filled (`Screen.Edit(draft)`), or writes them all to one calendar. An event a calendar already
+holds (same title, same start) says so. Not read: attendees, and replies to an invitation.
 
 ## Widgets
 

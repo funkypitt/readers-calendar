@@ -118,4 +118,9 @@
     <string name="untitled">(ohne Titel)</string>
     <string name="save_failed">nicht gespeichert</string>
     <string name="save_failed_detail">nicht gespeichert: %1$s</string>
+    <string name="import_title">Kalenderdatei</string>
+    <string name="import_add">zu meinem Kalender hinzufügen</string>
+    <string name="import_add_all">alle zu einem Kalender hinzufügen</string>
+    <string name="import_empty">in dieser Datei ist kein Termin lesbar</string>
+    <string name="import_already">bereits in %1$s</string>
 </resources>

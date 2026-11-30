@@ -118,4 +118,9 @@
     <string name="untitled">(sans titre)</string>
     <string name="save_failed">non enregistré</string>
     <string name="save_failed_detail">non enregistré : %1$s</string>
+    <string name="import_title">fichier d\'agenda</string>
+    <string name="import_add">ajouter à mon agenda</string>
+    <string name="import_add_all">tout ajouter à un agenda</string>
+    <string name="import_empty">aucun événement lisible dans ce fichier</string>
+    <string name="import_already">déjà dans %1$s</string>
 </resources>

@@ -118,4 +118,9 @@
     <string name="untitled">(sem título)</string>
     <string name="save_failed">não guardado</string>
     <string name="save_failed_detail">não guardado: %1$s</string>
+    <string name="import_title">ficheiro de calendário</string>
+    <string name="import_add">adicionar ao meu calendário</string>
+    <string name="import_add_all">adicionar todos a um calendário</string>
+    <string name="import_empty">nenhum evento legível neste ficheiro</string>
+    <string name="import_already">já está em %1$s</string>
 </resources>

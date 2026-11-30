@@ -1,0 +1,1 @@
+Calendar files (.ics) open in the app: from the files, a mail or a link, an invitation shows as an event's page, and one tap adds it to the calendar you choose. A file holding several events lists them, to add one by one or all at once. An event your calendars already hold says so.

@@ -88,6 +88,16 @@ data class EventDetails(
     val writable: Boolean = true
 )
 
+/** What the form says of a rule: "", "DAILY", "WEEKLY", "MONTHLY", "YEARLY", or "OTHER" for one it cannot name. */
+fun repeatOf(rrule: String?): String = when {
+    rrule.isNullOrBlank() -> ""
+    "FREQ=DAILY" in rrule -> "DAILY"
+    "FREQ=WEEKLY" in rrule -> "WEEKLY"
+    "FREQ=MONTHLY" in rrule -> "MONTHLY"
+    "FREQ=YEARLY" in rrule -> "YEARLY"
+    else -> "OTHER"
+}
+
 /** What a change to one occurrence of a series is for. */
 enum class Scope { THIS, FOLLOWING, SERIES }
 
@@ -160,6 +170,24 @@ class CalendarStore(private val context: Context) {
     }
 
     /**
+     * For each of [events], the calendar that already holds it — same title, same start —, if
+     * any: an event read from a file is often one a sync has brought already. Looked for in
+     * every calendar, hidden or not, in one reading of the days the events span.
+     */
+    fun holding(events: List<EventDetails>): List<CalendarInfo?> {
+        if (events.isEmpty()) return emptyList()
+        fun start(e: EventDetails) = (if (e.allDay) e.start.toLocalDate().atStartOfDay() else e.start).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val starts = events.map { start(it) }
+        // a whole day is kept at midnight UTC, hours away from the local midnight the lists show it at: a day around
+        val found = HashMap<Triple<Long, Boolean, String>, Long>()
+        for (o in occurrences(starts.min() - 86400_000L, starts.max() + 86400_000L, emptySet())) found.putIfAbsent(Triple(o.begin, o.allDay, o.title.trim()), o.calendarId)
+        val calendars = calendars().associateBy { it.id }
+        return events.mapIndexed { i, e -> found[Triple(starts[i], e.allDay, e.title.trim())]?.let { calendars[it] } }
+    }
+
+    fun holding(e: EventDetails): CalendarInfo? = holding(listOf(e)).firstOrNull()
+
+    /**
      * The start of an occurrence as the provider keeps it. The lists hand a whole day at local
      * midnight ([occurrences]); the provider has it at midnight UTC, and that is the instant an
      * exception, an UNTIL or an EXDATE must name — east of Greenwich the other one is the day before.
@@ -211,15 +239,6 @@ class CalendarStore(private val context: Context) {
         return ((w.toLongOrNull() ?: 0) * 7 * 86400 + (dd.toLongOrNull() ?: 0) * 86400 + (h.toLongOrNull() ?: 0) * 3600 + (mi.toLongOrNull() ?: 0) * 60 + (s.toLongOrNull() ?: 0)) * 1000
     }
 
-    private fun repeatOf(rrule: String?): String = when {
-        rrule.isNullOrBlank() -> ""
-        "FREQ=DAILY" in rrule -> "DAILY"
-        "FREQ=WEEKLY" in rrule -> "WEEKLY"
-        "FREQ=MONTHLY" in rrule -> "MONTHLY"
-        "FREQ=YEARLY" in rrule -> "YEARLY"
-        else -> "OTHER"
-    }
-
     /** Whether the event sits in a calendar that can only be read (a shared one, public holidays…).
      *  Such an event is never written, moved or deleted from here: every change below asks first. */
     fun readOnly(id: Long): Boolean = cr.query(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), arrayOf(CalendarContract.Events.CALENDAR_ACCESS_LEVEL), null, null, null)?.use { c ->
@@ -257,6 +276,8 @@ class CalendarStore(private val context: Context) {
             // until June"): it is written back as it is, unless the repetition itself was changed.
             if (e.repeat.isEmpty()) putNull(CalendarContract.Events.RRULE)
             else if (e.repeat != "OTHER") put(CalendarContract.Events.RRULE, if (repeatOf(e.rrule) == e.repeat) e.rrule else "FREQ=${e.repeat}")
+            // a rule the form cannot name, on an event read from a file: written as the file has it
+            else if (e.id == 0L && e.rrule.isNotBlank()) put(CalendarContract.Events.RRULE, e.rrule)
             put(CalendarContract.Events.HAS_ALARM, if (e.reminderMinutes != null) 1 else 0)
             if (exdate != null) put(CalendarContract.Events.EXDATE, exdate)
         }

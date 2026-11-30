@@ -119,4 +119,9 @@
     <string name="untitled">(untitled)</string>
     <string name="save_failed">not saved</string>
     <string name="save_failed_detail">not saved: %1$s</string>
+    <string name="import_title">calendar file</string>
+    <string name="import_add">add to my calendar</string>
+    <string name="import_add_all">add them all to a calendar</string>
+    <string name="import_empty">no event could be read in this file</string>
+    <string name="import_already">already in %1$s</string>
 </resources>

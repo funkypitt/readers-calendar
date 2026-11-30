@@ -1,0 +1,1 @@
+Les fichiers d'agenda (.ics) s'ouvrent dans l'app : depuis les fichiers, un mail ou un lien, une invitation s'affiche comme la page d'un événement, et un toucher l'ajoute à l'agenda de votre choix. Un fichier de plusieurs événements les liste, à ajouter un par un ou tous ensemble. Un événement déjà présent dans vos agendas le dit.

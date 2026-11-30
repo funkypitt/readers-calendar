@@ -13,8 +13,8 @@ android {
         applicationId = "com.freedomfighter.readerscalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 37
-        versionName = "1.22.0"
+        versionCode = 38
+        versionName = "1.23.0"
     }
 
     buildTypes { release { isMinifyEnabled = false } }
