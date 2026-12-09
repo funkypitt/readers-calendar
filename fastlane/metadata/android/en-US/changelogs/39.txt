@@ -1,0 +1,1 @@
+An assistant, to turn on in the settings (off by default): type or dictate what to do with your calendar — "dentist Thursday at 2 pm", "what do I have next week?", "move the dentist to Friday" — and Claude does it. Every change or deletion is shown first and waits for your yes. It needs your own Anthropic API key; dictation is written down on the phone.

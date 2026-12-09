@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings are backed up; the assistant's API key is not. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="assistant.xml" />
+    <exclude domain="file" path="models" />
+</full-backup-content>

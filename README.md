@@ -4,7 +4,7 @@
 
 Shows the calendars the phone already syncs (Google, Infomaniak, DAVx5, Nextcloud…) as plain
 text: agenda, month, week, workdays, day. No colour codes — an event's calendar is named in
-words. No account or network of its own. In the family of
+words. No account, and no network use outside the optional assistant. In the family of
 [Reader's Launcher](https://github.com/funkypitt/readers-launcher).
 
 ## Key points
@@ -17,8 +17,14 @@ words. No account or network of its own. In the family of
   opens on the week; settings › "opens on" changes that.
 * An event page is live text: a phone number opens the dialer (never dials by itself), an
   address the map, a link the browser. Repetition and reminders are set in the edit form.
-* Data stays in the phone's calendar store; the app asks for the calendar permission and has
-  no network permission. Your accounts do the syncing.
+* Data stays in the phone's calendar store; your accounts do the syncing. The network is used by
+  the assistant alone.
+* Assistant (off by default; turned on in the settings, then in the ⋯ menu): type or dictate what to do — "dentist Thursday at 2 pm", "what do I have
+  next week?", "move the dentist to Friday" — and Claude does it on your calendars. Every change or
+  deletion is shown first and waits for your yes. It needs your own Anthropic API key (settings);
+  what you ask and the events read to answer it go to Anthropic. Dictation is written down on the
+  phone by Whisper (the `speech/` submodule shared with the other Reader's apps: clone with
+  `--recursive`); the sound goes nowhere.
 * It answers the system's calendar links, so it can be the default calendar app, including
   for the launcher's agenda tile. Two home-screen widgets: next event, today and tomorrow.
 * It opens calendar files (.ics) from the files, a mail or a link: the event shows as a page, one

@@ -43,6 +43,15 @@ class MainActivity : ComponentActivity() {
     private val nav = Nav()
     private val permission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { nav.version++ }
 
+    private var microphoneAnswer: ((Boolean) -> Unit)? = null
+    private val microphone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> microphoneAnswer?.invoke(granted); microphoneAnswer = null }
+
+    /** [then] with the microphone allowed or not: asked the first time a dictation is started, never before. */
+    fun withMicrophone(then: (Boolean) -> Unit) {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { then(true); return }
+        microphoneAnswer = then; microphone.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
     fun askPermission() = permission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +78,7 @@ class MainActivity : ComponentActivity() {
                     is Screen.Import -> key(s.events) { com.freedomfighter.readerscalendar.ui.ImportScreen(nav, app, s.events) }
                     Screen.Calendars -> CalendarsScreen(nav, app)
                     Screen.Settings -> SettingsScreen(nav, app)
+                    Screen.Assistant -> com.freedomfighter.readerscalendar.ui.AssistantScreen(nav, app)
                 }
             }
         }

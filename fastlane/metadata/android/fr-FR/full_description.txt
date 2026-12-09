@@ -13,6 +13,8 @@ Créer un événement est l'action fréquente, elle est donc à un tap partout :
 
 Deux widgets standard pour n'importe quel lanceur : le prochain événement (une ligne, + pour en créer un) et aujourd'hui et demain en liste. Les autres applications peuvent l'ouvrir sur un jour, un événement ou un nouvel événement : il peut être l'application calendrier par défaut.
 
-Pas de réseau propre, pas de compte, pas de pistage. Anglais, français, allemand, espagnol, portugais, russe. Logiciel libre, licence MIT.
+Assistant (facultatif, désactivé tant que vous ne l'activez pas dans les réglages) : tapez ou dictez une instruction — « dentiste jeudi à 14 h », « qu'ai-je la semaine prochaine ? », « déplace le dentiste à vendredi » — et Claude l'exécute sur vos agendas. Chaque modification ou suppression est d'abord montrée et attend votre oui. Il faut votre propre clé d'API Anthropic ; ce que vous demandez et les événements lus pour y répondre partent chez Anthropic. La dictée est mise par écrit sur le téléphone, le son ne part nulle part.
+
+Pas de compte, pas de pistage, et aucun usage du réseau hors de l'assistant. Anglais, français, allemand, espagnol, portugais, russe. Logiciel libre, licence MIT.
 
 Pierre Gallaz · développé avec Claude Code

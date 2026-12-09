@@ -13,6 +13,8 @@ Creating an event is the one frequent action, so it is a tap away everywhere: a 
 
 Two standard home-screen widgets for any launcher: the next event (one line, + for a new one) and today and tomorrow as a list. Other apps can open it for a day, an event or a new event, so it can be the default calendar app.
 
-No network of its own, no account, no tracking. English, French, German, Spanish, Portuguese, Russian. Free software, MIT licence.
+Assistant (optional, off until you turn it on in the settings): type or dictate an instruction — "dentist Thursday at 2 pm", "what do I have next week?", "move the dentist to Friday" — and Claude carries it out on your calendars. Every change or deletion is shown first and waits for your yes. It needs your own Anthropic API key; what you ask and the events read to answer it go to Anthropic. Dictation is written down on the phone, the sound goes nowhere.
+
+No account, no tracking, and no network use outside the assistant. English, French, German, Spanish, Portuguese, Russian. Free software, MIT licence.
 
 Pierre Gallaz · developed with Claude Code

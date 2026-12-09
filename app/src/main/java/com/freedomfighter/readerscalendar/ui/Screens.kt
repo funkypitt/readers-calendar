@@ -103,6 +103,8 @@ sealed class Screen {
     data class Import(val events: List<IcsEvent>) : Screen()
     data object Calendars : Screen()
     data object Settings : Screen()
+    /** Instructions typed or dictated, carried out on the calendars. */
+    data object Assistant : Screen()
 }
 
 class Nav {
@@ -234,6 +236,7 @@ fun ViewsMenu(nav: Nav, app: App, onDismiss: () -> Unit, first: List<MenuItem> =
             add(MenuItem(stringResource(R.string.workdays_view)) { nav.push(Screen.Week(weekStart(today, true), workdays = true)) })
             add(MenuItem(stringResource(R.string.month_view)) { nav.push(Screen.Month(YearMonth.from(today))) })
             add(MenuItem(stringResource(R.string.calendars)) { nav.push(Screen.Calendars) })
+            if (app.assistant.enabled) add(MenuItem(stringResource(R.string.assistant)) { nav.push(Screen.Assistant) })
         },
         footer = listOf(
             MenuItem(themeName(Palettes.next(settings.theme))) { app.prefs.nextTheme() },
@@ -960,12 +963,22 @@ fun SettingsScreen(nav: Nav, app: App) {
                 TextRow(stringResource(R.string.setting_haptics, if (s.haptics) on else off), size = typo.title) { app.prefs.setHaptics(!s.haptics) }
                 TextRow(stringResource(R.string.setting_events, stringResource(if (s.colouredEvents) R.string.events_coloured else R.string.events_plain)), size = typo.title) { app.prefs.setColouredEvents(!s.colouredEvents) }
                 Rule(Modifier.padding(vertical = 8.dp))
+                val assistantOn = app.assistant.enabled
+                TextRow(stringResource(R.string.setting_assistant, if (assistantOn) on else off), size = typo.title, secondary = stringResource(R.string.setting_assistant_line)) { app.assistant.saveEnabled(!assistantOn) }
+                val key = app.assistant.key
+                if (assistantOn) TextRow(stringResource(R.string.setting_api_key, if (key.isBlank()) stringResource(R.string.api_key_none) else "…" + key.takeLast(4)), size = typo.title, secondary = stringResource(R.string.setting_api_key_line)) { pick = if (key.isBlank()) "key" else "keyMenu" }
+                if (assistantOn) TextRow(stringResource(R.string.setting_assistant_model, "Claude " + app.assistant.model.replaceFirstChar { it.uppercase() }), size = typo.title) {
+                    val all = com.freedomfighter.readerscalendar.data.AssistantSpec.MODELS; app.assistant.saveModel(all[(all.indexOf(app.assistant.model) + 1) % all.size])
+                }
+                Rule(Modifier.padding(vertical = 8.dp))
                 TextRow(stringResource(R.string.about, com.freedomfighter.readerscalendar.BuildConfig.VERSION_NAME), size = typo.title, secondary = stringResource(R.string.about_line)) { }
                 TextRow(stringResource(R.string.credits), size = typo.title) { }
             }
         }
         when (pick) {
             "calendar", "calendarAll" -> CalendarMenu(calendars, s.hiddenCalendars, s.defaultCalendar, all = pick == "calendarAll", onMore = { pick = "calendarAll" }, onPick = { app.prefs.setDefaultCalendar(it) }, onDismiss = { pick = null })
+            "key" -> TextPrompt(stringResource(R.string.assistant_key_prompt), onDone = { app.assistant.saveKey(it); pick = null }, onCancel = { pick = null })
+            "keyMenu" -> TextMenu(stringResource(R.string.assistant_key_prompt), listOf(MenuItem(stringResource(R.string.api_key_replace)) { pick = "key" }, MenuItem(stringResource(R.string.api_key_remove)) { app.assistant.saveKey("") }), onDismiss = { if (pick == "keyMenu") pick = null })
             "reminder" -> TextMenu(stringResource(R.string.reminder), listOf(null, 0, 10, 30, 60, 120, 1440).map { m -> MenuItem(reminderLabel(m)) { app.prefs.setDefaultReminder(m ?: -1) } }, onDismiss = { pick = null })
         }
     }
