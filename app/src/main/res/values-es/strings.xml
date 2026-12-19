@@ -166,4 +166,9 @@
     <string name="assistant_model_ask">descargar el modelo de voz (%1$d MB)</string>
     <string name="assistant_model_why">Para poner un dictado por escrito en el teléfono hace falta un modelo de voz (Whisper). Se descarga una vez y se guarda en este teléfono; su dictado espera mientras tanto.</string>
     <string name="assistant_dictation_failed">El dictado no se pudo poner por escrito: %1$s</string>
+    <string name="import_local_model">importar un archivo de modelo local (.bin)…</string>
+    <string name="importing_local_model">importando archivo de modelo…</string>
+    <string name="import_local_model_hint">instala Whisper sin red desde una copia archivada</string>
+    <string name="local_model_imported">modelo importado: %1$s</string>
+    <string name="local_model_unrecognised">archivo no reconocido (se esperaba un modelo Whisper .bin completo)</string>
 </resources>

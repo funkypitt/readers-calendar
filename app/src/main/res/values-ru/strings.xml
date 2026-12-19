@@ -172,4 +172,9 @@
     <string name="assistant_model_ask">загрузить модель речи (%1$d МБ)</string>
     <string name="assistant_model_why">Чтобы записать диктовку текстом на телефоне, нужна модель речи (Whisper). Она загружается один раз и остаётся на этом телефоне; ваша диктовка пока подождёт.</string>
     <string name="assistant_dictation_failed">Не удалось записать диктовку текстом: %1$s</string>
+    <string name="import_local_model">импортировать локальный файл модели (.bin)…</string>
+    <string name="importing_local_model">импорт файла модели…</string>
+    <string name="import_local_model_hint">устанавливает Whisper офлайн из сохранённой копии</string>
+    <string name="local_model_imported">модель импортирована: %1$s</string>
+    <string name="local_model_unrecognised">файл не распознан (ожидается полная модель Whisper .bin)</string>
 </resources>

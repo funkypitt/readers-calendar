@@ -166,4 +166,9 @@
     <string name="assistant_model_ask">Sprachmodell herunterladen (%1$d MB)</string>
     <string name="assistant_model_why">Um ein Diktat auf dem Telefon niederzuschreiben, wird ein Sprachmodell (Whisper) gebraucht. Es wird einmal geladen und auf diesem Telefon behalten; Ihr Diktat wartet so lange.</string>
     <string name="assistant_dictation_failed">Das Diktat konnte nicht niedergeschrieben werden: %1$s</string>
+    <string name="import_local_model">lokale Modelldatei importieren (.bin)…</string>
+    <string name="importing_local_model">Modelldatei wird importiert…</string>
+    <string name="import_local_model_hint">installiert Whisper offline aus einer lokalen Kopie</string>
+    <string name="local_model_imported">Modell importiert: %1$s</string>
+    <string name="local_model_unrecognised">Modelldatei nicht erkannt (vollständige Whisper-.bin erwartet)</string>
 </resources>

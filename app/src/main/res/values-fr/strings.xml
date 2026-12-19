@@ -166,4 +166,9 @@
     <string name="assistant_model_ask">télécharger le modèle de parole (%1$d Mo)</string>
     <string name="assistant_model_why">Pour mettre une dictée par écrit sur le téléphone, il faut un modèle de parole (Whisper). Il est téléchargé une fois et gardé sur ce téléphone ; votre dictée attend pendant ce temps.</string>
     <string name="assistant_dictation_failed">La dictée n’a pas pu être mise par écrit : %1$s</string>
+    <string name="import_local_model">importer un fichier modèle local (.bin)…</string>
+    <string name="importing_local_model">import du modèle en cours…</string>
+    <string name="import_local_model_hint">installe Whisper hors réseau depuis une copie archivée</string>
+    <string name="local_model_imported">modèle importé : %1$s</string>
+    <string name="local_model_unrecognised">fichier non reconnu (attendu : modèle Whisper .bin complet)</string>
 </resources>

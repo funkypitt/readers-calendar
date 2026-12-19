@@ -2,6 +2,10 @@ package com.freedomfighter.readerscalendar.ui
 
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -940,10 +944,25 @@ internal fun CalendarMenu(calendars: List<CalendarInfo>, hidden: Set<Long>, curr
 @Composable
 fun SettingsScreen(nav: Nav, app: App) {
     val s by app.prefs.settings.collectAsState()
+    val context = LocalContext.current
     val typo = LocalTypo.current
     BackHandler { nav.pop() }
     val calendars by produceState<List<CalendarInfo>>(emptyList(), s.hiddenCalendars) { value = withContext(Dispatchers.IO) { app.calendars.calendars().forAnEvent(s.hiddenCalendars) } }
     var pick by remember { mutableStateOf<String?>(null) }
+    var importingModel by remember { mutableStateOf(false) }
+    var importModelMsg by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importingModel = true
+        importModelMsg = ""
+        scope.launch {
+            val slot = withContext(Dispatchers.IO) { app.dictation.importWhisperModel(context, uri) }
+            importingModel = false
+            importModelMsg = if (slot != null) context.getString(R.string.local_model_imported, slot)
+            else context.getString(R.string.local_model_unrecognised)
+        }
+    }
     val on = stringResource(R.string.on); val off = stringResource(R.string.off)
     Page {
         Column(Modifier.fillMaxSize()) {
@@ -970,6 +989,16 @@ fun SettingsScreen(nav: Nav, app: App) {
                 if (assistantOn) TextRow(stringResource(R.string.setting_assistant_model, "Claude " + app.assistant.model.replaceFirstChar { it.uppercase() }), size = typo.title) {
                     val all = com.freedomfighter.readerscalendar.data.AssistantSpec.MODELS; app.assistant.saveModel(all[(all.indexOf(app.assistant.model) + 1) % all.size])
                 }
+                if (assistantOn) TextRow(
+                    stringResource(R.string.import_local_model),
+                    size = typo.title,
+                    secondary = when {
+                        importingModel -> stringResource(R.string.importing_local_model)
+                        importModelMsg.isNotBlank() -> importModelMsg
+                        else -> stringResource(R.string.import_local_model_hint)
+                    },
+                    onClick = if (importingModel) null else ({ pickModel.launch(arrayOf("*/*")) })
+                )
                 Rule(Modifier.padding(vertical = 8.dp))
                 TextRow(stringResource(R.string.about, com.freedomfighter.readerscalendar.BuildConfig.VERSION_NAME), size = typo.title, secondary = stringResource(R.string.about_line)) { }
                 TextRow(stringResource(R.string.credits), size = typo.title) { }

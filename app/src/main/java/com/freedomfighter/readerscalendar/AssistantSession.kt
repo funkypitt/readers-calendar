@@ -12,7 +12,10 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.net.Uri
+import android.provider.OpenableColumns
 import com.freedomfighter.readers.speech.audio.Pcm
+import com.freedomfighter.readers.speech.share.ModelFiles
 import com.freedomfighter.readers.speech.audio.Resample
 import com.freedomfighter.readers.speech.whisper.Language
 import com.freedomfighter.readers.speech.whisper.Model
@@ -285,6 +288,35 @@ class Dictation(private val app: App) {
     }
 
     fun forget() { waiting = null; needsModel = false }
+
+    /** Import a local Whisper `.bin` file and resume any waiting dictation. */
+    fun importWhisperModel(ctx: Context, uri: Uri): String? {
+        val allowed = setOf(Models.NORMAL.file, Models.HIGH.file)
+        val allSlots = listOf(Models.NORMAL.file, Models.HIGH.file, "qwen2.5-3b-instruct-q4_k_m.gguf", "gemma-3-4b-it-Q4_K_M.gguf")
+        val preExisting = allSlots.filter { ModelFiles.own(ctx, it).isFile }.toSet()
+        val hint = runCatching {
+            ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull()
+        val slot = ModelFiles.importLocalUri(ctx, uri, hint) ?: return null
+        if (slot !in allowed) {
+            if (slot !in preExisting) {
+                ModelFiles.own(ctx, slot).delete()
+                ModelFiles.refresh()
+            }
+            return null
+        }
+        return slot
+    }
+
+    fun resumeWaitingIfModelReady() {
+        val pcm = waiting ?: return
+        if (!Models.isDownloaded(app, model)) return
+        needsModel = false
+        waiting = null
+        write(pcm)
+    }
 
     private fun write(pcm: FloatArray) {
         phase = "write"; percent = 0

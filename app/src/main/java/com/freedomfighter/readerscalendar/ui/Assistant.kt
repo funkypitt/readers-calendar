@@ -1,6 +1,12 @@
 package com.freedomfighter.readerscalendar.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +55,21 @@ fun AssistantScreen(nav: Nav, app: App) {
     val colors = LocalColors.current
     val typo = LocalTypo.current
     val activity = androidx.compose.ui.platform.LocalContext.current as? MainActivity
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val uiScope = rememberCoroutineScope()
+    val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        dictation.message = context.getString(R.string.importing_local_model)
+        uiScope.launch {
+            val slot = withContext(Dispatchers.IO) { dictation.importWhisperModel(context, uri) }
+            if (slot != null) {
+                dictation.message = context.getString(R.string.local_model_imported, slot)
+                dictation.resumeWaitingIfModelReady()
+            } else {
+                dictation.message = context.getString(R.string.local_model_unrecognised)
+            }
+        }
+    }
     var text by rememberSaveable { mutableStateOf("") }
     var askKey by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
@@ -117,6 +138,7 @@ fun AssistantScreen(nav: Nav, app: App) {
                     Small(stringResource(R.string.assistant_model_why), Modifier.padding(horizontal = rowPadH).padding(top = 12.dp), maxLines = 6, align = TextAlign.Start)
                     if (dictation.message.isNotEmpty()) Small(dictation.message, Modifier.padding(horizontal = rowPadH).padding(top = 6.dp), maxLines = 4, color = colors.fg, align = TextAlign.Start)
                     TextRow(stringResource(R.string.assistant_model_ask, dictation.model.mb), inverted = true, size = typo.title) { dictation.message = ""; dictation.fetchModel() }
+                    TextRow(stringResource(R.string.import_local_model), size = typo.title) { dictation.message = ""; pickModel.launch(arrayOf("*/*")) }
                     TextRow(stringResource(R.string.action_cancel), size = typo.title) { dictation.message = ""; dictation.forget() }
                 }
                 else -> {

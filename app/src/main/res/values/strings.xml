@@ -167,4 +167,9 @@
     <string name="assistant_model_ask">download the speech model (%1$d MB)</string>
     <string name="assistant_model_why">To write a dictation down on the phone, a speech model (Whisper) is needed. It is downloaded once and kept on this phone; your dictation waits meanwhile.</string>
     <string name="assistant_dictation_failed">The dictation could not be written down: %1$s</string>
+    <string name="import_local_model">import local model file (.bin)…</string>
+    <string name="importing_local_model">importing model file…</string>
+    <string name="import_local_model_hint">installs Whisper offline from an archived copy</string>
+    <string name="local_model_imported">model imported: %1$s</string>
+    <string name="local_model_unrecognised">unrecognised model file (expected a complete Whisper .bin)</string>
 </resources>
