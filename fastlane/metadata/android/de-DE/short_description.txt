@@ -1,0 +1,1 @@
+Schwarz-weißer Nur-Text-Kalender für E-Ink; nutzt die Kalender des Telefons

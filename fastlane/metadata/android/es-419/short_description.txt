@@ -1,0 +1,1 @@
+Calendario en blanco y negro, solo texto, para e-ink; usa los del teléfono

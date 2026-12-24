@@ -1,0 +1,20 @@
+Ein schwarz-weißer Nur-Text-Kalender, gemacht für E-Ink-Telefone und für alle, die Wörter lieber mögen als Farbblöcke. Keine Icons, keine Farben: Weiß auf Schwarz oder Schwarz auf Weiß, Serif, Sans oder Mono, drei Textgrößen. Teil der Reader's-App-Familie (Reader's Launcher, Tasks, Notes, Books…).
+
+Er liest und schreibt die Kalender des Telefons, also jene, die Ihre Konten ohnehin synchronisieren (Google, Infomaniak kSync, DAVx5, Nextcloud…): kein Server einzurichten, nichts Neues zu synchronisieren.
+
+Ansichten:
+• Agenda: die kommenden Tage als Liste, nach Tagen gruppiert.
+• Monat: ein Zahlenraster; ein Punkt markiert Tage mit Terminen, der heutige Tag ist invertiert.
+• Woche und Werktage: ein Zeitraster, Termine als ausgefüllte Blöcke, sodass die Lücken als freie Zeit zu lesen sind, überlappende Termine nebeneinander, ganztägige Termine in einem Streifen darüber, der jetzige Augenblick als Linie. Seitlich wischen für die nächste Woche, ein leeres Feld antippen für einen neuen Termin zu dieser Stunde.
+• Tag: dasselbe Raster, eine Spalte breit, mit dem Ort neben der Uhrzeit.
+• Im Querformat steht das Monatsraster neben der Agenda.
+
+Einen Termin anzulegen ist die eine häufige Handlung, deshalb ist sie überall nur ein Tippen entfernt: eine Zeile „+ neuer Termin“ am Ende jeder Ansicht, ein Tippen auf ein leeres Feld, langes Drücken auf einen Tag. Das Formular fragt zuerst nach dem Titel, mit geöffneter Tastatur, dann nach dem Tag und den Uhrzeiten als kurze Abfragen; alles Übrige ist bereits sinnvoll vorbelegt. Termine haben Wiederholung, Erinnerung, Kalender, Ort und Beschreibung. Wählbar ist, welche Kalender gezeigt werden und welcher der Standard für neue Termine ist.
+
+Zwei Standard-Widgets für den Startbildschirm, für jeden Launcher: der nächste Termin (eine Zeile, + für einen neuen) und heute und morgen als Liste. Andere Apps können ihn für einen Tag, einen Termin oder einen neuen Termin öffnen, er kann also die Standard-Kalender-App sein.
+
+Assistent (optional, ausgeschaltet, bis Sie ihn in den Einstellungen einschalten): Tippen oder diktieren Sie eine Anweisung – „Zahnarzt Donnerstag um 14 Uhr“, „Was habe ich nächste Woche?“, „Verschiebe den Zahnarzt auf Freitag“ –, und Claude führt sie in Ihren Kalendern aus. Jede Änderung oder Löschung wird zuerst gezeigt und wartet auf Ihr Ja. Nötig ist Ihr eigener Anthropic-API-Schlüssel; was Sie fragen und die dafür gelesenen Termine gehen an Anthropic. Ein Diktat wird auf dem Telefon niedergeschrieben, der Ton geht nirgendwohin.
+
+Kein Konto, kein Tracking und keine Netznutzung außerhalb des Assistenten. Englisch, Französisch, Deutsch, Spanisch, Portugiesisch, Russisch. Freie Software, MIT-Lizenz.
+
+Pierre Gallaz · entwickelt mit Claude Code

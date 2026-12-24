@@ -1,0 +1,20 @@
+Um calendário em preto e branco, só texto, feito para celulares e-ink e para quem prefere palavras a blocos de cor. Sem ícones, sem cores: branco sobre preto ou preto sobre branco, serif, sans ou mono, três tamanhos de texto. Faz parte da família de apps Reader's (Reader's Launcher, Tasks, Notes, Books…).
+
+Lê e escreve os calendários do próprio celular, os que as suas contas já sincronizam (Google, Infomaniak kSync, DAVx5, Nextcloud…), por isso não há servidor para configurar nem nada de novo para manter sincronizado.
+
+Visualizações:
+• Agenda: os próximos dias em lista, agrupados por dia.
+• Mês: uma grade de números; um ponto marca os dias com eventos, e hoje aparece invertido.
+• Semana e dias úteis: uma grade horária, com os eventos como blocos cheios para que os intervalos se leiam como tempo livre, os eventos sobrepostos lado a lado, os de dia inteiro numa faixa acima e o momento presente como uma linha. Deslizar para o lado para a semana seguinte, tocar em um espaço vazio para um novo evento nessa hora.
+• Dia: a mesma grade, com uma só coluna, com o local ao lado da hora.
+• Na horizontal, a grade do mês fica ao lado da agenda.
+
+Criar um evento é a ação frequente, por isso está a um toque em todo lugar: uma linha “+ novo evento” na parte de baixo de cada visualização, um toque em um espaço vazio, um toque longo em um dia. O formulário pede primeiro o título, com o teclado aberto, depois o dia e as horas em perguntas rápidas; todo o resto já vem com valores sensatos. Os eventos têm repetição, lembrete, calendário, local e descrição. Escolhem-se os calendários mostrados e o padrão para os novos eventos.
+
+Dois widgets padrão de tela inicial, para qualquer launcher: o próximo evento (uma linha, + para criar um) e hoje e amanhã em lista. Outros apps podem abri-lo em um dia, em um evento ou em um novo evento, de modo que pode ser o app de calendário padrão.
+
+Assistente (opcional, desligado até que você o ligue nas configurações): escreva ou dite uma instrução — “dentista quinta às 14 h”, “o que tenho na próxima semana?”, “passa o dentista para sexta” — e o Claude a executa nos seus calendários. Cada alteração ou exclusão é primeiro mostrada e espera pelo seu sim. É necessária a sua própria chave de API da Anthropic; o que você pede e os eventos lidos para responder vão para a Anthropic. O ditado é transcrito no celular; o som não vai para lugar nenhum.
+
+Sem conta, sem rastreamento e sem uso da rede fora do assistente. Inglês, francês, alemão, espanhol, português, russo. Software livre, licença MIT.
+
+Pierre Gallaz · desenvolvido com Claude Code
